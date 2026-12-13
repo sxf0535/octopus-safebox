@@ -1,4 +1,6 @@
-# 章鱼安全箱 (Octopus Safebox)
+﻿# 章鱼安全箱 (Octopus Safebox)
+
+English version: **[README.en.md](README.en.md)**
 
 **免费、离线、无套路的两步验证码（2FA / TOTP）生成器**，顺带还是一个密码保险箱。Android · Kotlin / Jetpack Compose · 中English双语界面。
 
@@ -80,7 +82,7 @@ verifyToken / dekCheck：不改数据即可校验密码与密钥正确性
 **不放心别人编译的，自己构建：**
 
 ```bash
-./gradlew testDebugUnitTest      # 101 项单元测试，纯 JVM，无需设备
+./gradlew testDebugUnitTest      # 107 项单元测试，纯 JVM，无需设备
 ./gradlew assembleDebug          # debug 密钥签名，可直接安装
 ./gradlew assembleRelease        # 需先在 keystore/keystore.properties 配置你自己的签名密钥
 ```
@@ -92,7 +94,7 @@ verifyToken / dekCheck：不改数据即可校验密码与密钥正确性
 ```
 app/src/main/java/.../core/   加密、文件格式、保险箱逻辑、备份、TOTP（可脱机测试的纯逻辑）
 app/src/main/java/.../ui/     全部界面（Compose）
-app/src/test/                 101 项单元测试（JVM 直接跑）
+app/src/test/                 107 项单元测试（JVM 直接跑）
 tools/                        测试样本生成、图标渲染脚本
 ```
 

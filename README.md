@@ -95,7 +95,7 @@ verifyToken / dekCheck：不改数据即可校验密码与密钥正确性
 app/src/main/java/.../core/   加密、文件格式、保险箱逻辑、备份、TOTP（可脱机测试的纯逻辑）
 app/src/main/java/.../ui/     全部界面（Compose）
 app/src/test/                 107 项单元测试（JVM 直接跑）
-tools/                        测试样本生成、图标渲染脚本
+tools/                        测试样本生成、i18n 抽取、图标渲染脚本
 ```
 
 ## 说明

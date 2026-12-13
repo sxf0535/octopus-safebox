@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -236,7 +238,7 @@ fun RootScreen(
                 // 撤销失败必须说出来：Snackbar 已经消失，再不说这条就真没了
                 android.widget.Toast.makeText(
                     activity,
-                    "恢复失败：" + (r.exceptionOrNull()?.message ?: "未知错误"),
+                    L.t("rootscreen.0") + (r.exceptionOrNull()?.message ?: L.t("rootscreen.1")),
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }
@@ -255,7 +257,7 @@ fun RootScreen(
             if (r.isFailure) {
                 android.widget.Toast.makeText(
                     activity,
-                    r.exceptionOrNull()?.message ?: "删除失败",
+                    r.exceptionOrNull()?.message ?: L.t("rootscreen.2"),
                     android.widget.Toast.LENGTH_LONG
                 ).show()
                 return@launch
@@ -418,7 +420,7 @@ fun RootScreen(
                                     is SubPage.Group -> GroupScreen(
                                         platform = current.platform,
                                         entries = entries.filter {
-                                            it.platform.ifBlank { "未分组" } == current.platform
+                                            it.platform.ifBlank { L.t("rootscreen.3") } == current.platform
                                         },
                                         undoEntry = pendingDeletes.lastOrNull()?.first,
                                         onUndoDelete = { undoDelete() },
@@ -464,7 +466,7 @@ fun RootScreen(
                                                 } else {
                                                     android.widget.Toast.makeText(
                                                         activity,
-                                                        r.exceptionOrNull()?.message ?: "保存失败",
+                                                        r.exceptionOrNull()?.message ?: L.t("rootscreen.4"),
                                                         android.widget.Toast.LENGTH_LONG
                                                     ).show()
                                                 }
@@ -508,10 +510,10 @@ fun RootScreen(
         AlertDialog(
             onDismissRequest = { pendingNav = null },
             containerColor = C.Card,
-            title = { Text("放弃修改？", fontSize = 16.sp, color = C.WarmBlack) },
+            title = { Text(L.t("rootscreen.5"), fontSize = 16.sp, color = C.WarmBlack) },
             text = {
                 Text(
-                    "这条账号还没保存，离开就白填了。",
+                    L.t("rootscreen.6"),
                     fontSize = 14.sp,
                     color = C.WarmBlack
                 )
@@ -521,11 +523,11 @@ fun RootScreen(
                     pendingNav = null
                     editDirty = false
                     act()
-                }) { Text("离开", color = C.Danger) }
+                }) { Text(L.t("rootscreen.7"), color = C.Danger) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingNav = null }) {
-                    Text("继续编辑", color = C.Muted)
+                    Text(L.t("rootscreen.8"), color = C.Muted)
                 }
             }
         )

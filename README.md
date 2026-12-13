@@ -1,12 +1,12 @@
 # 章鱼安全箱 (Octopus Safebox)
 
-**免费、离线、无套路的两步验证码（2FA / TOTP）生成器**，顺带还是一个密码保险箱。Android · Kotlin / Jetpack Compose。
+**免费、离线、无套路的两步验证码（2FA / TOTP）生成器**，顺带还是一个密码保险箱。Android · Kotlin / Jetpack Compose · 中English双语界面。
 
-Free & offline **two-factor authentication (2FA / TOTP) codes** — no account, no ads, no subscription — plus a built-in password vault.
+Free & offline **two-factor authentication (2FA / TOTP) codes** — no account, no ads, no subscription — plus a built-in password vault. Ships with a bilingual UI (中文 / English).
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-> **TL;DR (English)** — An Android 2FA / TOTP authenticator that is genuinely free: no account, no phone number, no ads, no subscription. The `INTERNET` permission is *removed* from the manifest — the app cannot reach the network by design, QR scanning runs on a bundled on-device ML Kit model. It also works as a small offline password vault (Argon2id + AES-GCM, biometric unlock, single-file encrypted backup with merge-on-import). The UI is currently Chinese-only. Build instructions below — or hand this repo to your AI coding assistant and ask it to produce an installable APK.
+> **TL;DR (English)** — An Android 2FA / TOTP authenticator that is genuinely free: no account, no phone number, no ads, no subscription. The `INTERNET` permission is *removed* from the manifest — the app cannot reach the network by design, QR scanning runs on a bundled on-device ML Kit model. It also works as a small offline password vault (Argon2id + AES-GCM, biometric unlock, single-file encrypted backup with merge-on-import). The UI is bilingual (Chinese / English), switchable in Settings. Build instructions below — or hand this repo to your AI coding assistant and ask it to produce an installable APK.
 
 ## 为什么拿它当验证器 / Why this as your authenticator
 
@@ -34,7 +34,7 @@ Free & offline **two-factor authentication (2FA / TOTP) codes** — no account, 
 - **指纹解锁**：DEK 由 Android Keystore 硬件密钥包裹，密钥不出安全芯片
 - **加密备份**：单文件文本备份（OCV1 格式），兼容导入三种旧格式（OTPCHEST1 / pwm-backup v2/v3）；合并式导入，写盘前预览"新增/更新/不变"
 - **原子写、断电安全**：数据写入走 tmp+fsync+rename，中途失败不会留下半坏的文件；创建时先落空库再落 meta，杜绝"有 meta 没数据"的死局
-- **中文优先 UI**，四套色系，自动锁档 + 随手锁定 + 全程防截屏
+- **中文 / English 双语界面**：设置里热切换、立即生效，跟随或覆盖均可；四套色系，自动锁档 + 随手锁定 + 全程防截屏
 
 ## 截图
 

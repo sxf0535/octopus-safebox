@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -117,7 +119,7 @@ fun BackupScreen(
     LaunchedEffect(entries) {
         if (out.isNotEmpty() && entries.hashCode() != draft.outFp.value) {
             out = ""
-            exportMsg = "账号数据有变化，旧备份已作废，请重新生成。"
+            exportMsg = L.t("backupscreen.0")
             exportErr = null
         }
     }
@@ -127,7 +129,7 @@ fun BackupScreen(
      */
     fun startExport() {
         if (pw.length < Backup.MIN_PASSWORD) {
-            exportErr = "备份密码至少 ${Backup.MIN_PASSWORD} 位"
+            exportErr = L.f("backupscreen.1", Backup.MIN_PASSWORD)
             return
         }
         exportErr = null
@@ -141,9 +143,9 @@ fun BackupScreen(
             r.onSuccess { text ->
                 out = text
                 draft.outFp.value = entries.hashCode()
-                exportMsg = "已生成 ${text.length} 个字符。下一步：存成文件或复制走。"
+                exportMsg = L.f("backupscreen.2", text.length)
             }.onFailure {
-                exportErr = it.message ?: "生成失败"
+                exportErr = it.message ?: L.t("backupscreen.3")
             }
         }
     }
@@ -185,12 +187,12 @@ fun BackupScreen(
                 runCatching {
                     ctx.contentResolver.openOutputStream(uri)?.use { s ->
                         s.write(text.toByteArray(Charsets.UTF_8))
-                    } ?: error("打不开这个位置")
+                    } ?: error(L.t("backupscreen.4"))
                 }.isSuccess
             }
             if (ok) markBackedUp()
-            exportMsg = if (ok) "已存到你选的位置。确认那里真的有这个文件。" else "保存失败"
-            exportErr = if (ok) null else "保存失败，换个位置再试"
+            exportMsg = if (ok) L.t("backupscreen.5") else L.t("backupscreen.6")
+            exportErr = if (ok) null else L.t("backupscreen.7")
         }
     }
 
@@ -212,7 +214,7 @@ fun BackupScreen(
                             val n = reader.read(buf)
                             if (n < 0) break
                             sb.append(buf, 0, n)
-                            if (sb.length > MAX_IMPORT_CHARS) error("这个文件太大，不像是备份")
+                            if (sb.length > MAX_IMPORT_CHARS) error(L.t("backupscreen.8"))
                         }
                         sb.toString()
                     }
@@ -220,7 +222,7 @@ fun BackupScreen(
             }
             val text = r.getOrNull()
             if (text.isNullOrBlank()) {
-                importErr = r.exceptionOrNull()?.message ?: "这个文件读不出来"
+                importErr = r.exceptionOrNull()?.message ?: L.t("backupscreen.9")
                 fileContent = null
                 fileLabel = ""
             } else {
@@ -240,7 +242,7 @@ fun BackupScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "备份与恢复",
+                L.t("backupscreen.10"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = C.WarmBlack
@@ -255,7 +257,7 @@ fun BackupScreen(
             ) {
                 Icon(
                     Icons.Filled.Lock,
-                    contentDescription = "锁定",
+                    contentDescription = L.t("backupscreen.11"),
                     tint = C.Gold,
                     modifier = Modifier.size(20.dp)
                 )
@@ -270,7 +272,7 @@ fun BackupScreen(
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("上次备份", fontSize = 13.sp, color = C.Muted)
+                            Text(L.t("backupscreen.12"), fontSize = 13.sp, color = C.Muted)
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 agoText(lastBackupAt),
@@ -280,23 +282,23 @@ fun BackupScreen(
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("当前账户", fontSize = 13.sp, color = C.Muted)
+                            Text(L.t("backupscreen.13"), fontSize = 13.sp, color = C.Muted)
                             Spacer(Modifier.height(4.dp))
-                            Text("${entries.size} 条", fontSize = 15.sp, color = C.WarmBlack)
+                            Text(L.f("backupscreen.14", entries.size), fontSize = 15.sp, color = C.WarmBlack)
                         }
                     }
                     if (lastBackupAt == 0L) {
                         Spacer(Modifier.height(12.dp))
-                        WarnLine("还没备份过。这台手机一旦丢了或者坏了，里面的账号就全没了 —— 现在花一分钟导一份。")
+                        WarnLine(L.t("backupscreen.15"))
                     }
                 }
             }
 
             // ---------- 导出 ----------
             Spacer(Modifier.height(22.dp))
-            SectionTitle("导出")
+            SectionTitle(L.t("backupscreen.16"))
             Text(
-                "导出的是密文，只有备份密码能打开。备份密码和主密码是两回事，忘了就打不开这份备份。",
+                L.t("backupscreen.17"),
                 fontSize = 12.sp,
                 color = C.Muted,
                 lineHeight = 18.sp
@@ -306,20 +308,20 @@ fun BackupScreen(
             PasswordField(
                 value = pw,
                 onValueChange = { pw = it },
-                label = "备份密码（至少 ${Backup.MIN_PASSWORD} 位）",
-                hint = "可以和主密码相同，但务必单独记牢：忘了主密码时备份也救不了你"
+                label = L.f("backupscreen.18", Backup.MIN_PASSWORD),
+                hint = L.t("backupscreen.19")
             )
             Spacer(Modifier.height(10.dp))
             GoldButton(
-                text = "生成备份",
+                text = L.t("backupscreen.20"),
                 loading = exporting,
                 enabled = !exporting,
-                loadingText = "正在加密…",
+                loadingText = L.t("backupscreen.21"),
                 onClick = { startExport() }
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "生成之后要存成文件才算备份；复制只适合临时发到微信收藏这类用法。",
+                L.t("backupscreen.22"),
                 fontSize = 11.5.sp,
                 color = C.Muted,
                 lineHeight = 17.sp
@@ -351,21 +353,21 @@ fun BackupScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SoftButton("存成文件", Modifier.weight(1f)) {
+                    SoftButton(L.t("backupscreen.23"), Modifier.weight(1f)) {
                         // 拉起系统文件选择器期间不算「离开 App」，不让自动锁把刚生成的备份文本清掉
                         ExternalFlow.begin()
-                        saveFile.launch("章鱼安全箱备份-${dateStamp()}.txt")
+                        saveFile.launch(L.f("backupscreen.24", dateStamp()))
                     }
                     // 剪贴板走 binder，单次事务约 1MB：几 MB 的备份复制过去会直接崩。
                     // 超过阈值只给「存成文件」这条路
                     val tooBigToCopy = out.length > MAX_COPY_CHARS
                     SoftButton(
-                        if (tooBigToCopy) "太大，请存文件" else "复制",
+                        if (tooBigToCopy) L.t("backupscreen.25") else L.t("backupscreen.26"),
                         Modifier.weight(1f),
                         enabled = !tooBigToCopy
                     ) {
                         clipboard.setText(AnnotatedString(out))
-                        exportMsg = "已复制。但复制不算备份，一定要真的发出去或存成文件。"
+                        exportMsg = L.t("backupscreen.27")
                     }
                 }
             }
@@ -374,9 +376,9 @@ fun BackupScreen(
             Spacer(Modifier.height(30.dp))
             HairLine()
             Spacer(Modifier.height(22.dp))
-            SectionTitle("恢复")
+            SectionTitle(L.t("backupscreen.28"))
             Text(
-                "支持三种旧备份：本应用、身份验证器（OTPCHEST1）、密码保险库（pwm-backup）。导入是合并，不是覆盖：同一条以新的为准，其余全部保留。",
+                L.t("backupscreen.29"),
                 fontSize = 12.sp,
                 color = C.Muted,
                 lineHeight = 18.sp
@@ -394,10 +396,10 @@ fun BackupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("已读取备份文件", fontSize = 13.sp, color = C.WarmBlack)
+                        Text(L.t("backupscreen.30"), fontSize = 13.sp, color = C.WarmBlack)
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            "$fileLabel，填好密码后点下面的按钮",
+                            L.f("backupscreen.31", fileLabel),
                             fontSize = 11.5.sp,
                             color = C.Muted
                         )
@@ -405,7 +407,7 @@ fun BackupScreen(
                     TextButton(onClick = {
                         fileContent = null
                         fileLabel = ""
-                    }) { Text("换一个", fontSize = 12.5.sp, color = C.Gold) }
+                    }) { Text(L.t("backupscreen.32"), fontSize = 12.5.sp, color = C.Gold) }
                 }
             } else {
                 SafeboxField(
@@ -414,20 +416,20 @@ fun BackupScreen(
                         // 手动粘贴也要设上限：输入框排版几万字符就会明显卡顿，
                         // 大备份必须走「从文件选择」，那条路不经过输入框
                         if (v.length > 30_000) {
-                            importErr = "内容太长，请用下面的「从文件选择」"
+                            importErr = L.t("backupscreen.33")
                         } else {
                             inText = v
-                            if (importErr?.contains("太长") == true) importErr = null
+                            if (importErr?.contains(L.t("backupscreen.34")) == true) importErr = null
                         }
                     },
-                    label = "备份内容",
-                    hint = "把备份文本整段粘进来，或者点下面选文件",
+                    label = L.t("backupscreen.35"),
+                    hint = L.t("backupscreen.36"),
                     singleLine = false,
                     minLines = 3
                 )
             }
             Spacer(Modifier.height(10.dp))
-            SoftButton("从文件选择", Modifier.fillMaxWidth()) {
+            SoftButton(L.t("backupscreen.37"), Modifier.fillMaxWidth()) {
                 // 只传 */*：部分文件管理器对多 MIME 处理有问题，.pwm 会不出现在列表里
                 ExternalFlow.begin()
                 openFile.launch(arrayOf("*/*"))
@@ -436,22 +438,22 @@ fun BackupScreen(
             PasswordField(
                 value = inPw,
                 onValueChange = { inPw = it },
-                label = "备份密码"
+                label = L.t("backupscreen.38")
             )
             Spacer(Modifier.height(10.dp))
             GoldButton(
-                text = "解读这份备份",
+                text = L.t("backupscreen.39"),
                 loading = importing,
-                loadingText = "正在解密…",
+                loadingText = L.t("backupscreen.40"),
                 onClick = {
                     // 文件优先：选过文件就以文件为准，没选过才用粘贴框里的文本
                     val raw = fileContent ?: inText
                     if (raw.isBlank()) {
-                        importErr = "先选一个备份文件，或者把备份内容粘进来"
+                        importErr = L.t("backupscreen.41")
                         return@GoldButton
                     }
                     if (inPw.isBlank()) {
-                        importErr = "填备份密码"
+                        importErr = L.t("backupscreen.42")
                         return@GoldButton
                     }
                     importErr = null
@@ -471,7 +473,7 @@ fun BackupScreen(
                         }
                         importing = false
                         r.onSuccess { pending = it }
-                            .onFailure { importErr = it.message ?: "解读失败" }
+                            .onFailure { importErr = it.message ?: L.t("backupscreen.43") }
                     }
                 }
             )
@@ -483,7 +485,7 @@ fun BackupScreen(
 
             Spacer(Modifier.height(30.dp))
             Text(
-                "备份文件里有你的全部账号，即使加密了也别随手发到群里。丢了手机还能靠它翻身，被人拿到再配上弱密码就是另一回事了。",
+                L.t("backupscreen.44"),
                 fontSize = 11.5.sp,
                 color = C.Muted,
                 lineHeight = 17.sp
@@ -500,17 +502,17 @@ fun BackupScreen(
             // 导入写盘中不许关：点了「取消」导入却仍在继续，比不給取消更误导
             onDismissRequest = { if (!applying) pending = null },
             containerColor = C.Card,
-            title = { Text("确认导入", fontSize = 16.sp, color = C.WarmBlack) },
+            title = { Text(L.t("backupscreen.45"), fontSize = 16.sp, color = C.WarmBlack) },
             text = {
                 Column {
                     Text(content.kind, fontSize = 13.sp, color = C.Gold)
                     Spacer(Modifier.height(10.dp))
-                    StatLine("新增", plan.add.size, C.Gold)
-                    StatLine("更新", plan.update.size, C.WarmBlack)
-                    StatLine("已存在且不旧", plan.unchanged, C.Muted)
+                    StatLine(L.t("backupscreen.46"), plan.add.size, C.Gold)
+                    StatLine(L.t("backupscreen.47"), plan.update.size, C.WarmBlack)
+                    StatLine(L.t("backupscreen.48"), plan.unchanged, C.Muted)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "导入后共 ${plan.result.size} 条。",
+                        L.f("backupscreen.49", plan.result.size),
                         fontSize = 12.5.sp,
                         color = C.Muted
                     )
@@ -537,17 +539,17 @@ fun BackupScreen(
                                 fileContent = null
                                 fileLabel = ""
                                 importErr = null
-                                importMsg = "导入完成，现在共 ${vm.entries.value.size} 条"
+                                importMsg = L.f("backupscreen.50", vm.entries.value.size)
                             } else {
-                                importErr = r.exceptionOrNull()?.message ?: "导入失败"
+                                importErr = r.exceptionOrNull()?.message ?: L.t("backupscreen.51")
                             }
                         }
                     }
-                ) { Text(if (applying) "正在导入…" else "确认导入", color = C.Gold) }
+                ) { Text(if (applying) L.t("backupscreen.52") else L.t("backupscreen.53"), color = C.Gold) }
             },
             dismissButton = {
                 TextButton(enabled = !applying, onClick = { pending = null }) {
-                    Text("取消", color = C.Muted)
+                    Text(L.t("backupscreen.54"), color = C.Muted)
                 }
             }
         )
@@ -559,7 +561,7 @@ private fun StatLine(label: String, count: Int, color: Color) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(label, fontSize = 13.sp, color = C.Muted)
         Spacer(Modifier.weight(1f))
-        Text("$count 条", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = color)
+        Text(L.f("backupscreen.55", count), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = color)
     }
 }
 
@@ -591,15 +593,15 @@ private fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boo
 
 /** 「上次备份」那行的时间说法。这里刻意说人话，不说日期。 */
 internal fun agoText(ms: Long): String {
-    if (ms <= 0L) return "从没备份过"
+    if (ms <= 0L) return L.t("backupscreen.56")
     val d = System.currentTimeMillis() - ms
     return when {
-        d < 0 -> "刚刚"
-        d < 60_000 -> "刚刚"
-        d < 3_600_000 -> "${d / 60_000} 分钟前"
-        d < 86_400_000 -> "${d / 3_600_000} 小时前"
-        d < 30L * 86_400_000 -> "${d / 86_400_000} 天前"
-        else -> "${d / (30L * 86_400_000)} 个月前"
+        d < 0 -> L.t("backupscreen.57")
+        d < 60_000 -> L.t("backupscreen.58")
+        d < 3_600_000 -> L.f("backupscreen.59", d / 60_000)
+        d < 86_400_000 -> L.f("backupscreen.60", d / 3_600_000)
+        d < 30L * 86_400_000 -> L.f("backupscreen.61", d / 86_400_000)
+        else -> L.f("backupscreen.62", d / (30L * 86_400_000))
     }
 }
 

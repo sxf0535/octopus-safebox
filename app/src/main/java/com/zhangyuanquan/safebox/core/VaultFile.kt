@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -114,7 +116,7 @@ object VaultFile {
             target.delete()
             if (!tmp.renameTo(target)) {
                 tmp.delete()
-                throw IOException("无法写入 ${target.name}")
+                throw IOException(L.f("vaultfile.0", target.name))
             }
         }
     }
@@ -124,7 +126,7 @@ object VaultFile {
 
     fun readMeta(root: File): VaultMeta {
         val f = metaFile(root)
-        if (!f.exists()) throw IllegalStateException("保险箱尚未初始化")
+        if (!f.exists()) throw IllegalStateException(L.t("vaultfile.1"))
         return VaultMeta.fromJson(f.readText(Charsets.UTF_8))
     }
 

@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -90,7 +92,7 @@ fun ScanScreen(
         ActivityResultContracts.RequestPermission()
     ) { granted = it }
 
-    var tip by remember { mutableStateOf("把二维码对准画面，不需要塞进框里") }
+    var tip by remember { mutableStateOf(L.t("scanscreen.0")) }
     var torchOn by remember { mutableStateOf(false) }
     var hasTorch by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
@@ -122,7 +124,7 @@ fun ScanScreen(
             onParsed(it)
         }.onFailure {
             // 认出来了但不是验证器码：提示一次，继续扫
-            tip = it.message ?: "这不是验证器二维码"
+            tip = it.message ?: L.t("scanscreen.1")
         }
     }
 
@@ -132,24 +134,24 @@ fun ScanScreen(
     ) { uri: Uri? ->
         ExternalFlow.end()
         if (uri == null) return@rememberLauncherForActivityResult
-        tip = "正在识别图片…"
+        tip = L.t("scanscreen.2")
         scope.launch {
             // 读图放 IO 线程：大图在主线程解码会明显卡一下
             val img = withContext(Dispatchers.IO) {
                 runCatching { InputImage.fromFilePath(ctx, uri) }
             }
-            img.onFailure { tip = "这张图读不出来" }
+            img.onFailure { tip = L.t("scanscreen.3") }
                 .onSuccess { image ->
                     val task = runCatching { scanner.process(image) }.getOrNull()
                     if (task == null) {
-                        tip = "识别失败，换一张试试"
+                        tip = L.t("scanscreen.4")
                     } else {
                         task
                             .addOnSuccessListener { codes ->
                                 val raw = codes.firstNotNullOfOrNull { it.rawValue }
-                                if (raw == null) tip = "图里没有二维码" else accept(raw)
+                                if (raw == null) tip = L.t("scanscreen.5") else accept(raw)
                             }
-                            .addOnFailureListener { tip = "识别失败，换一张试试" }
+                            .addOnFailureListener { tip = L.t("scanscreen.6") }
                     }
                 }
         }
@@ -174,7 +176,7 @@ fun ScanScreen(
             // 扫码页已经退出：别再绑相机，否则相机会一直挂在 Activity 上，还会往已关闭的线程池投帧
             if (disposed.get()) return@addListener
             val p = runCatching { future.get() }.getOrNull() ?: run {
-                tip = "相机启动失败"
+                tip = L.t("scanscreen.7")
                 return@addListener
             }
             provider = p
@@ -218,7 +220,7 @@ fun ScanScreen(
                             ContextCompat.getMainExecutor(ctx).execute { accept(raw) }
                         } else {
                             ContextCompat.getMainExecutor(ctx).execute {
-                                if (!done.get()) tip = "这不是验证器二维码"
+                                if (!done.get()) tip = L.t("scanscreen.8")
                             }
                         }
                     }
@@ -235,9 +237,9 @@ fun ScanScreen(
                 )
                 camera = c
                 hasTorch = c.cameraInfo.hasFlashUnit()
-                tip = "把二维码对准画面，不需要塞进框里"
+                tip = L.t("scanscreen.9")
             }.onFailure {
-                tip = "打不开摄像头：${it.message ?: "未知原因"}"
+                tip = L.f("scanscreen.10", it.message ?: L.t("scanscreen.19"))
             }
         }, ContextCompat.getMainExecutor(ctx))
     }
@@ -272,10 +274,10 @@ fun ScanScreen(
                 .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RoundIcon("关闭") { onCancel() }
+            RoundIcon(L.t("scanscreen.11")) { onCancel() }
             Spacer(Modifier.weight(1f))
             if (granted && hasTorch) {
-                RoundIcon(if (torchOn) "关灯" else "补光") {
+                RoundIcon(if (torchOn) L.t("scanscreen.12") else L.t("scanscreen.13")) {
                     torchOn = !torchOn
                     runCatching { camera?.cameraControl?.enableTorch(torchOn) }
                 }
@@ -298,7 +300,7 @@ fun ScanScreen(
             )
             if (granted) {
                 Text(
-                    "从相册选图",
+                    L.t("scanscreen.14"),
                     fontSize = 14.sp,
                     color = C.Gold,
                     fontWeight = FontWeight.Medium,
@@ -312,14 +314,14 @@ fun ScanScreen(
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "没有相机权限就没法扫码。可以在系统设置里允许，或者直接从相册选图。",
+                        L.t("scanscreen.15"),
                         fontSize = 12.5.sp,
                         color = Color(0xFFB9B2A4)
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(
-                            "重新申请",
+                            L.t("scanscreen.16"),
                             fontSize = 14.sp,
                             color = C.Gold,
                             modifier = Modifier
@@ -327,7 +329,7 @@ fun ScanScreen(
                                 .padding(8.dp)
                         )
                         Text(
-                            "去设置",
+                            L.t("scanscreen.17"),
                             fontSize = 14.sp,
                             color = C.Gold,
                             modifier = Modifier
@@ -345,7 +347,7 @@ fun ScanScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "从相册选图",
+                        L.t("scanscreen.18"),
                         fontSize = 14.sp,
                         color = C.Gold,
                         modifier = Modifier

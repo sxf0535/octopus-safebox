@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -75,19 +77,19 @@ fun CodeScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "验证码",
+                L.t("codescreen.0"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = C.WarmBlack
             )
             Spacer(Modifier.width(8.dp))
             if (list.isNotEmpty()) {
-                Text("${list.size} 个", fontSize = 12.sp, color = C.Muted)
+                Text(L.f("codescreen.1", list.size), fontSize = 12.sp, color = C.Muted)
             }
             Spacer(Modifier.weight(1f))
             // 有内容时也要留添加入口：只在空态放按钮，装了三条之后就再也加不了
             TextButton(onClick = onScanAdd) {
-                Text("扫一扫", fontSize = 13.sp, color = C.Gold)
+                Text(L.t("codescreen.2"), fontSize = 13.sp, color = C.Gold)
             }
         }
 
@@ -98,19 +100,19 @@ fun CodeScreen(
                     modifier = Modifier.padding(bottom = 60.dp)
                 ) {
                     EmptyState(
-                        title = "还没有两步验证",
-                        hint = "扫一下网站的二维码，或把密钥粘进来\n添加后可以在这里直接看码、点一下复制",
+                        title = L.t("codescreen.3"),
+                        hint = L.t("codescreen.4"),
                         octo = 130
                     )
                     Spacer(Modifier.height(10.dp))
                     GoldButton(
-                        text = "扫一扫添加",
+                        text = L.t("codescreen.5"),
                         onClick = onScanAdd,
                         modifier = Modifier.width(200.dp)
                     )
                     Spacer(Modifier.height(4.dp))
                     TextButton(onClick = onManualAdd) {
-                        Text("手动输入密钥", fontSize = 13.sp, color = C.Muted)
+                        Text(L.t("codescreen.6"), fontSize = 13.sp, color = C.Muted)
                     }
                 }
             }
@@ -128,7 +130,7 @@ fun CodeScreen(
                         nowMs = nowMs,
                         onCopy = { code ->
                             clipboard.setText(AnnotatedString(code))
-                            Toast.makeText(ctx, "已复制验证码", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(ctx, L.t("codescreen.7"), Toast.LENGTH_SHORT).show()
                         },
                         onOpen = { onOpen(e) }
                     )
@@ -214,7 +216,7 @@ private fun CodeRow(
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (urgent) "$remain 秒·快过期" else "$remain 秒",
+                    if (urgent) L.f("codescreen.8", remain) else L.f("codescreen.9", remain),
                     fontSize = 10.5.sp,
                     color = if (urgent) C.Warning else C.Muted
                 )
@@ -234,7 +236,7 @@ private fun CodeRow(
         ) {
             Icon(
                 Icons.Filled.Edit,
-                contentDescription = "编辑这条账号",
+                contentDescription = L.t("codescreen.10"),
                 tint = C.Muted,
                 modifier = Modifier.size(16.dp)
             )

@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -127,7 +129,7 @@ fun EditScreen(
         } else {
             runCatching { Totp.base32Decode(secretTrimmed) }
                 .exceptionOrNull()
-                ?.let { it.message ?: "密钥格式不对" }
+                ?.let { it.message ?: L.t("editscreen.0") }
         }
     }
 
@@ -143,11 +145,11 @@ fun EditScreen(
 
     fun save() {
         if (platform.isBlank() && account.isBlank()) {
-            err = "至少填一个平台名或账号"
+            err = L.t("editscreen.1")
             return
         }
         if (secretTrimmed.isNotEmpty() && secretError != null) {
-            err = "两步验证密钥不对：$secretError"
+            err = L.f("editscreen.2", secretError)
             return
         }
         err = null
@@ -186,13 +188,13 @@ Box(
             ) {
                 Icon(
                     Icons.Filled.ArrowBack,
-                    contentDescription = "返回",
+                    contentDescription = L.t("editscreen.3"),
                     tint = C.Gold,
                     modifier = Modifier.size(22.dp)
                 )
             }
                 Spacer(Modifier.weight(1f))
-                Text(if (isEdit) "编辑账号" else "添加账号", fontSize = 15.sp, color = C.WarmBlack)
+                Text(if (isEdit) L.t("editscreen.4") else L.t("editscreen.5"), fontSize = 15.sp, color = C.WarmBlack)
                 Spacer(Modifier.weight(1f))
                 Spacer(Modifier.width(44.dp))
             }
@@ -203,30 +205,30 @@ Box(
                 SafeboxField(
                     value = platform,
                     onValueChange = { platform = it },
-                    label = "平台",
-                    hint = "例如：微信、招商银行",
+                    label = L.t("editscreen.6"),
+                    hint = L.t("editscreen.7"),
                     leading = { FieldIcon(painterResource(R.drawable.ic_grid)) }
                 )
                 Spacer(Modifier.height(12.dp))
                 SafeboxField(
                     value = account,
                     onValueChange = { account = it },
-                    label = "账号",
-                    hint = "手机号 / 邮箱 / 用户名",
+                    label = L.t("editscreen.8"),
+                    hint = L.t("editscreen.9"),
                     leading = { FieldIcon(Icons.Filled.Person) }
                 )
                 Spacer(Modifier.height(12.dp))
                 PasswordField(
                     value = password,
                     onValueChange = { password = it },
-                    label = "密码",
+                    label = L.t("editscreen.10"),
                     leading = { FieldIcon(Icons.Filled.Lock) }
                 )
                 Spacer(Modifier.height(12.dp))
                 SafeboxField(
                     value = note,
                     onValueChange = { note = it },
-                    label = "备注（可选）",
+                    label = L.t("editscreen.11"),
                     singleLine = false,
                     minLines = 2,
                     leading = { FieldIcon(Icons.Filled.Menu) }
@@ -237,20 +239,20 @@ Box(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "两步验证（可选）",
+                            L.t("editscreen.12"),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = C.WarmBlack
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "扫二维码，或把网站给的密钥粘进来",
+                            L.t("editscreen.13"),
                             fontSize = 12.sp,
                             color = C.Muted
                         )
                     }
                     TextButton(onClick = { scanning = true }) {
-                        Text("扫一扫", fontSize = 13.5.sp, color = C.Gold)
+                        Text(L.t("editscreen.14"), fontSize = 13.5.sp, color = C.Gold)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -258,18 +260,18 @@ Box(
                 SafeboxField(
                     value = secret,
                     onValueChange = { secret = it.uppercase() },
-                    label = "密钥",
-                    hint = "例如 JBSWY3DPEHPK3PXP",
+                    label = L.t("editscreen.15"),
+                    hint = L.t("editscreen.16"),
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Ascii
                 )
 
                 if (secretTrimmed.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     if (secretError != null) {
-                        Text("密钥不对：$secretError", fontSize = 12.5.sp, color = C.Danger)
+                        Text(L.f("editscreen.17", secretError), fontSize = 12.5.sp, color = C.Danger)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("当前验证码", fontSize = 12.sp, color = C.Muted)
+                            Text(L.t("editscreen.18"), fontSize = 12.sp, color = C.Muted)
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 previewCode?.let { formatCode(it) } ?: "…",
@@ -282,7 +284,7 @@ Box(
                             Spacer(Modifier.width(10.dp))
                             val remain = Totp.remainingSeconds(period, nowMs)
                             Text(
-                                "$remain 秒后刷新",
+                                L.f("editscreen.19", remain),
                                 fontSize = 11.5.sp,
                                 color = if (remain <= 5) C.Warning else C.Muted
                             )
@@ -291,7 +293,7 @@ Box(
 
                     Spacer(Modifier.height(12.dp))
                     ChipRow(
-                        label = "算法",
+                        label = L.t("editscreen.20"),
                         options = Totp.ALGOS.map { it to it },
                         selected = algo,
                         onSelect = { algo = it }
@@ -300,17 +302,17 @@ Box(
                     // 导入/扫码允许 6-10 位、5-300 秒，超出常用选项时补一个「当前值」chip，
                     // 否则界面上看不出当前是几位，一点别的就永久丢掉原值
                     ChipRow(
-                        label = "位数",
-                        options = (if (digits !in Totp.DIGITS_OPTIONS) listOf(digits.toString() to "当前 $digits 位") else emptyList()) +
-                            Totp.DIGITS_OPTIONS.map { it.toString() to "$it 位" },
+                        label = L.t("editscreen.21"),
+                        options = (if (digits !in Totp.DIGITS_OPTIONS) listOf(digits.toString() to L.f("editscreen.22", digits)) else emptyList()) +
+                            Totp.DIGITS_OPTIONS.map { it.toString() to L.f("editscreen.23", it) },
                         selected = digits.toString(),
                         onSelect = { digits = it.toIntOrNull() ?: Totp.DEFAULT_DIGITS }
                     )
                     Spacer(Modifier.height(8.dp))
                     ChipRow(
-                        label = "刷新周期",
-                        options = (if (period !in Totp.PERIOD_OPTIONS) listOf(period.toString() to "当前 $period 秒") else emptyList()) +
-                            Totp.PERIOD_OPTIONS.map { it.toString() to "$it 秒" },
+                        label = L.t("editscreen.24"),
+                        options = (if (period !in Totp.PERIOD_OPTIONS) listOf(period.toString() to L.f("editscreen.25", period)) else emptyList()) +
+                            Totp.PERIOD_OPTIONS.map { it.toString() to L.f("editscreen.26", it) },
                         selected = period.toString(),
                         onSelect = { period = it.toIntOrNull() ?: Totp.DEFAULT_PERIOD }
                     )
@@ -321,15 +323,15 @@ Box(
 
                 Spacer(Modifier.height(20.dp))
                 GoldButton(
-                    text = "保存",
+                    text = L.t("editscreen.27"),
                     onClick = { save() },
                     loading = saving,
-                    loadingText = "正在写入…"
+                    loadingText = L.t("editscreen.28")
                 )
 
                 if (isEdit && onDelete != null) {
                     Spacer(Modifier.height(12.dp))
-                    BoxedDangerButton(text = "删除这条") { askDelete = true }
+                    BoxedDangerButton(text = L.t("editscreen.29")) { askDelete = true }
                 }
 
                 // 创建时间：只在编辑已有条目时显示。
@@ -337,7 +339,7 @@ Box(
                 if (isEdit && initial != null) {
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "创建于 ${formatTime(initial.createdAt)}",
+                        L.f("editscreen.30", formatTime(initial.createdAt)),
                         fontSize = 11.5.sp,
                         color = C.Muted,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -370,10 +372,10 @@ Box(
         AlertDialog(
             onDismissRequest = { askDelete = false },
             containerColor = C.Card,
-            title = { Text("删除账号", fontSize = 16.sp, color = C.WarmBlack) },
+            title = { Text(L.t("editscreen.31"), fontSize = 16.sp, color = C.WarmBlack) },
             text = {
                 Text(
-                    "确定删除「${initial.account.ifBlank { initial.platform }}」吗？",
+                    L.f("editscreen.32", initial.account.ifBlank { initial.platform }),
                     fontSize = 14.sp,
                     color = C.WarmBlack
                 )
@@ -382,11 +384,11 @@ Box(
                 TextButton(onClick = {
                     askDelete = false
                     onDelete?.invoke(initial)
-                }) { Text("删除", color = C.Danger) }
+                }) { Text(L.t("editscreen.33"), color = C.Danger) }
             },
             dismissButton = {
                 TextButton(onClick = { askDelete = false }) {
-                    Text("取消", color = C.Muted)
+                    Text(L.t("editscreen.34"), color = C.Muted)
                 }
             }
         )

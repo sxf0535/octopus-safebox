@@ -55,6 +55,7 @@ class MainActivity : FragmentActivity() {
 
         bio = BiometricKey(this)
         settings = Settings(this)
+        com.zhangyuanquan.safebox.core.L.use(settings.lang)
         vm = VaultManager(File(filesDir, "vault"))
         vm.init()
 

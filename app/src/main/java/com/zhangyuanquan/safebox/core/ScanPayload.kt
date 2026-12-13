@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 /**
  * 扫码 / 粘贴得到的原始文本 → 一条两步验证账户。
  *
@@ -33,12 +35,12 @@ object ScanPayload {
      */
     fun parse(raw: String): Totp.Parsed {
         val s = raw.trim()
-        if (s.isEmpty()) throw IllegalArgumentException("内容是空的")
+        if (s.isEmpty()) throw IllegalArgumentException(L.t("scanpayload.0"))
 
         if (s.startsWith(OTPAUTH, ignoreCase = true)) return Totp.parseOtpauth(s)
 
         val key = normalizeKey(s)
-        if (key.length < MIN_KEY) throw IllegalArgumentException("这不是验证器二维码")
+        if (key.length < MIN_KEY) throw IllegalArgumentException(L.t("scanpayload.1"))
         Totp.base32Decode(key) // 非法字符在这里抛，不让坏密钥进库
 
         return Totp.Parsed(

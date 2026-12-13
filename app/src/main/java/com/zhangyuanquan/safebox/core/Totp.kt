@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import java.io.ByteArrayOutputStream
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -59,7 +61,7 @@ object Totp {
             .replace("\t", "")
             .trimEnd('=')
 
-        require(clean.isNotEmpty()) { "密钥为空" }
+        require(clean.isNotEmpty()) { L.t("totp.0") }
 
         var buffer = 0
         var bits = 0
@@ -67,7 +69,7 @@ object Totp {
 
         for (ch in clean) {
             val v = B32.indexOf(ch)
-            require(v >= 0) { "密钥里有非法字符：$ch" }
+            require(v >= 0) { L.f("totp.1", ch) }
             buffer = (buffer shl 5) or v
             bits += 5
             if (bits >= 8) {
@@ -86,8 +88,8 @@ object Totp {
         digits: Int = DEFAULT_DIGITS,
         algo: String = DEFAULT_ALGO
     ): String {
-        require(key.isNotEmpty()) { "密钥为空" }
-        require(digits in 6..10) { "位数只支持 6~10" }
+        require(key.isNotEmpty()) { L.t("totp.2") }
+        require(digits in 6..10) { L.t("totp.3") }
 
         val macName = macName(algo)
         val mac = Mac.getInstance(macName)
@@ -142,7 +144,7 @@ object Totp {
         "SHA1" -> "HmacSHA1"
         "SHA256" -> "HmacSHA256"
         "SHA512" -> "HmacSHA512"
-        else -> throw IllegalArgumentException("不支持的算法：$algo")
+        else -> throw IllegalArgumentException(L.f("totp.4", algo))
     }
 
     fun normalizeAlgo(raw: String?): String {
@@ -161,7 +163,7 @@ object Totp {
         val period: Int
     ) {
         /** 列表里显示的名字：优先用 issuer，没有就退回账号。 */
-        val displayName: String get() = issuer.ifBlank { account.ifBlank { "账户" } }
+        val displayName: String get() = issuer.ifBlank { account.ifBlank { L.t("totp.5") } }
     }
 
     /**
@@ -182,15 +184,15 @@ object Totp {
      */
     fun parseOtpauth(uri: String): Parsed {
         val s = uri.trim()
-        require(s.startsWith("otpauth://", ignoreCase = true)) { "不是 otpauth 链接" }
+        require(s.startsWith("otpauth://", ignoreCase = true)) { L.t("totp.6") }
 
         val rest = s.substring("otpauth://".length)
         val type = rest.substringBefore('/', "")
         require(type.equals("totp", ignoreCase = true)) {
             if (type.equals("hotp", ignoreCase = true)) {
-                "暂不支持 HOTP（计数器型）"
+                L.t("totp.7")
             } else {
-                "不支持的链接类型：$type"
+                L.f("totp.8", type)
             }
         }
 
@@ -209,7 +211,7 @@ object Totp {
         }
 
         val secret = (params["secret"] ?: "").replace(" ", "").replace("-", "")
-        require(secret.isNotEmpty()) { "链接里没有 secret" }
+        require(secret.isNotEmpty()) { L.t("totp.9") }
 
         val algo = normalizeAlgo(params["algorithm"])
         val digits = clampInt(params["digits"]?.toIntOrNull(), DEFAULT_DIGITS, 6, 10)

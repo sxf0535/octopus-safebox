@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,8 +90,8 @@ class VaultManager(private val root: File) {
     /** 首次创建。成功后直接进入已解锁状态。 */
     suspend fun create(password: String): Result<Unit> = withContext(Dispatchers.Default) {
         runCatching {
-            require(password.length >= MIN_PASSWORD_LEN) { "主密码至少 $MIN_PASSWORD_LEN 位" }
-            check(!VaultFile.hasVault(root)) { "保险箱已存在，请直接解锁" }
+            require(password.length >= MIN_PASSWORD_LEN) { L.f("vaultmanager.0", MIN_PASSWORD_LEN) }
+            check(!VaultFile.hasVault(root)) { L.t("vaultmanager.1") }
 
             val salt = Crypto.random(Crypto.SALT_LEN)
             val kek = Crypto.argon2id(password.toByteArray(Charsets.UTF_8), salt)
@@ -131,7 +133,7 @@ class VaultManager(private val root: File) {
             val kekBytes = kek
             try {
                 if (!verifyTokenMatches(kekBytes, m.verifyToken)) {
-                    throw IllegalArgumentException("主密码不对")
+                    throw IllegalArgumentException(L.t("vaultmanager.2"))
                 }
                 val d = Crypto.decrypt(kekBytes, m.wrappedDek)
                 open(m, d)
@@ -147,7 +149,7 @@ class VaultManager(private val root: File) {
      */
     suspend fun unlockWithDek(dekBytes: ByteArray): Result<Unit> = withContext(Dispatchers.Default) {
         runCatching {
-            require(dekBytes.size == DEK_LEN) { "密钥长度不对" }
+            require(dekBytes.size == DEK_LEN) { L.t("vaultmanager.3") }
             val m = VaultFile.readMeta(root)
             // 用真实数据校验这把 DEK 对不对，错了会在 GCM 校验处失败
             open(m, dekBytes.copyOf())
@@ -158,7 +160,7 @@ class VaultManager(private val root: File) {
         // 先验钥匙再动数据：数据文件为空或损坏时，这一步能挡住错的 DEK
         if (m.dekCheck.isNotEmpty() && !dekCheckMatches(d, m.dekCheck)) {
             Crypto.wipe(d)
-            throw IllegalArgumentException("密钥不匹配，无法打开保险箱")
+            throw IllegalArgumentException(L.t("vaultmanager.4"))
         }
         // 有 meta 却没有数据文件：这不是「空库」，是文件丢了。宁可报错，
         // 也不要进一个空库，然后在第一次保存时把位置覆盖掉。
@@ -169,7 +171,7 @@ class VaultManager(private val root: File) {
         val raw = writeLock.withLock { VaultFile.readData(root) }
         if (raw.isEmpty()) {
             Crypto.wipe(d)
-            throw IllegalStateException("保险箱的数据文件丢了，无法打开")
+            throw IllegalStateException(L.t("vaultmanager.5"))
         }
         val clear = Crypto.decrypt(d, raw)
         val vault = try {
@@ -233,7 +235,7 @@ class VaultManager(private val root: File) {
                     // 用 DEK 的副本加密：lock() 清零的是它自己手里那份。
                     // 就算锁定正好落在写盘途中，落盘的也还是真密钥，而不是一串零。
                     val (d, base, e0) = synchronized(stateLock) {
-                        val k = dek?.copyOf() ?: throw IllegalStateException("未解锁")
+                        val k = dek?.copyOf() ?: throw IllegalStateException(L.t("vaultmanager.6"))
                         Triple(k, _entries.value, epoch)
                     }
                     try {
@@ -268,14 +270,14 @@ class VaultManager(private val root: File) {
     suspend fun changePassword(oldPassword: String, newPassword: String): Result<Unit> =
         withContext(Dispatchers.Default) {
             runCatching {
-                require(newPassword.length >= MIN_PASSWORD_LEN) { "新密码至少 $MIN_PASSWORD_LEN 位" }
+                require(newPassword.length >= MIN_PASSWORD_LEN) { L.f("vaultmanager.7", MIN_PASSWORD_LEN) }
 
                 val m = VaultFile.readMeta(root)
                 val oldKek = Crypto.argon2id(oldPassword.toByteArray(Charsets.UTF_8), m.salt, m.kdf)
                 val dekBytes: ByteArray
                 try {
                     if (!verifyTokenMatches(oldKek, m.verifyToken)) {
-                        throw IllegalArgumentException("当前主密码不对")
+                        throw IllegalArgumentException(L.t("vaultmanager.8"))
                     }
                     dekBytes = Crypto.decrypt(oldKek, m.wrappedDek)
                 } finally {

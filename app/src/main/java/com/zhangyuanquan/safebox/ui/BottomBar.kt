@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -66,7 +68,7 @@ fun BottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TabItem(
-                label = "密码",
+                label = L.t("bottombar.0"),
                 selected = current == MainTab.VAULT,
                 modifier = Modifier.weight(1f),
                 onClick = { onSelect(MainTab.VAULT) },
@@ -81,7 +83,7 @@ fun BottomBar(
             )
 
             TabItem(
-                label = "验证码",
+                label = L.t("bottombar.1"),
                 selected = current == MainTab.CODES,
                 modifier = Modifier.weight(1f),
                 onClick = { onSelect(MainTab.CODES) },
@@ -99,7 +101,7 @@ fun BottomBar(
             Spacer(Modifier.weight(1f))
 
             TabItem(
-                label = "备份",
+                label = L.t("bottombar.2"),
                 selected = current == MainTab.BACKUP,
                 modifier = Modifier.weight(1f),
                 onClick = { onSelect(MainTab.BACKUP) },
@@ -114,7 +116,7 @@ fun BottomBar(
             )
 
             TabItem(
-                label = "设置",
+                label = L.t("bottombar.3"),
                 selected = current == MainTab.SETTINGS,
                 modifier = Modifier.weight(1f),
                 onClick = { onSelect(MainTab.SETTINGS) },

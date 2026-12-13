@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,8 +77,8 @@ fun GroupScreen(
     LaunchedEffect(undoEntry?.id) {
         val e = undoEntry ?: return@LaunchedEffect
         val r = snackbar.showSnackbar(
-            message = "已删除「${e.account.ifBlank { e.platform }}」",
-            actionLabel = "撤销",
+            message = L.f("groupscreen.0", e.account.ifBlank { e.platform }),
+            actionLabel = L.t("groupscreen.1"),
             withDismissAction = false,
             duration = androidx.compose.material3.SnackbarDuration.Long
         )
@@ -105,7 +107,7 @@ fun GroupScreen(
                 ) {
                     Icon(
                         Icons.Filled.ArrowBack,
-                        contentDescription = "返回",
+                        contentDescription = L.t("groupscreen.2"),
                         tint = C.Gold,
                         modifier = Modifier.size(22.dp)
                     )
@@ -134,7 +136,7 @@ fun GroupScreen(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Text("${entries.size} 条", fontSize = 12.sp, color = C.Muted)
+                Text(L.f("groupscreen.3", entries.size), fontSize = 12.sp, color = C.Muted)
             }
 
             if (entries.isEmpty()) {
@@ -145,8 +147,8 @@ fun GroupScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     EmptyState(
-                        title = "这个平台下还没有账号",
-                        hint = "点这里加一条",
+                        title = L.t("groupscreen.4"),
+                        hint = L.t("groupscreen.5"),
                         octo = 120
                     )
                 }
@@ -168,15 +170,15 @@ fun GroupScreen(
                             onDelete = { askDelete = e },
                             onCopyPassword = {
                                 if (e.password.isEmpty()) {
-                                    Toast.makeText(ctx, "这条没有密码", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, L.t("groupscreen.6"), Toast.LENGTH_SHORT).show()
                                 } else {
                                     clipboard.setText(AnnotatedString(e.password))
-                                    Toast.makeText(ctx, "已复制密码", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(ctx, L.t("groupscreen.7"), Toast.LENGTH_SHORT).show()
                                 }
                             },
                             onCopyCode = { code ->
                                 clipboard.setText(AnnotatedString(code))
-                                Toast.makeText(ctx, "已复制验证码", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, L.t("groupscreen.8"), Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -189,10 +191,10 @@ fun GroupScreen(
         AlertDialog(
             onDismissRequest = { askDelete = null },
             containerColor = C.Card,
-            title = { Text("删除账号", fontSize = 16.sp, color = C.WarmBlack) },
+            title = { Text(L.t("groupscreen.9"), fontSize = 16.sp, color = C.WarmBlack) },
             text = {
                 Text(
-                    "确定删除「${e.account.ifBlank { e.platform }}」吗？删掉后有 5 秒可以撤销。",
+                    L.f("groupscreen.10", e.account.ifBlank { e.platform }),
                     fontSize = 14.sp,
                     color = C.WarmBlack
                 )
@@ -201,10 +203,10 @@ fun GroupScreen(
                 TextButton(onClick = {
                     askDelete = null
                     onDelete(e)
-                }) { Text("删除", color = C.Danger) }
+                }) { Text(L.t("groupscreen.11"), color = C.Danger) }
             },
             dismissButton = {
-                TextButton(onClick = { askDelete = null }) { Text("取消", color = C.Muted) }
+                TextButton(onClick = { askDelete = null }) { Text(L.t("groupscreen.12"), color = C.Muted) }
             }
         )
     }

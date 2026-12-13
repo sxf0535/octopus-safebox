@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -81,8 +83,8 @@ fun HomeScreen(
     LaunchedEffect(undoEntry?.id) {
         val e = undoEntry ?: return@LaunchedEffect
         val r = snackbar.showSnackbar(
-            message = "已删除「${e.platform.ifBlank { e.account }}」",
-            actionLabel = "撤销",
+            message = L.f("homescreen.0", e.platform.ifBlank { e.account }),
+            actionLabel = L.t("homescreen.1"),
             withDismissAction = false,
             duration = androidx.compose.material3.SnackbarDuration.Long
         )
@@ -103,7 +105,7 @@ fun HomeScreen(
     }
 
     val grouped = remember(entries) {
-        entries.groupBy { it.platform.ifBlank { "未分组" } }
+        entries.groupBy { it.platform.ifBlank { L.t("homescreen.2") } }
             .toList()
             .sortedBy { it.first.lowercase() }
     }
@@ -126,7 +128,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "章鱼安全箱",
+                    L.t("homescreen.3"),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = C.WarmBlack
@@ -134,7 +136,7 @@ fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 // 备份 / 设置 / 验证码都下沉到底栏了，顶栏只留「锁定」——
                 // 它是唯一没有对应标签页、又必须随手能按的动作。
-                TopIcon("锁定", onLock) {
+                TopIcon(L.t("homescreen.4"), onLock) {
                     Icon(
                         Icons.Filled.Lock,
                         contentDescription = null,
@@ -159,8 +161,8 @@ fun HomeScreen(
                         .padding(horizontal = 12.dp, vertical = 9.dp)
                 ) {
                     Text(
-                        if (staleDays < 0) "还没备份过 —— 点这里导一份，手机丢了全靠它"
-                        else "已经 $staleDays 天没备份了 —— 点这里更新一份",
+                        if (staleDays < 0) L.t("homescreen.5")
+                        else L.f("homescreen.6", staleDays),
                         fontSize = 12.sp,
                         color = C.WarnInk,
                         lineHeight = 17.sp
@@ -188,7 +190,7 @@ fun HomeScreen(
                     decorationBox = { inner ->
                         if (query.isEmpty()) {
                             Text(
-                                "搜索平台、账号、备注",
+                                L.t("homescreen.7"),
                                 fontSize = 14.sp,
                                 color = C.Muted
                             )
@@ -201,8 +203,8 @@ fun HomeScreen(
             if (entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(
-                        title = "保险箱是空的",
-                        hint = "点底部的章鱼按钮加一条账号",
+                        title = L.t("homescreen.8"),
+                        hint = L.t("homescreen.9"),
                         octo = 140
                     )
                 }
@@ -210,7 +212,7 @@ fun HomeScreen(
                 // 搜索结果：平铺
                 if (filtered.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        EmptyState(title = "没找到", hint = "换个词试试", octo = 100)
+                        EmptyState(title = L.t("homescreen.10"), hint = L.t("homescreen.11"), octo = 100)
                     }
                 } else {
                     LazyColumn(
@@ -294,7 +296,7 @@ private fun PlatformCard(
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$count 条", fontSize = 12.sp, color = C.Muted)
+                Text(L.f("homescreen.12", count), fontSize = 12.sp, color = C.Muted)
                 if (hasTotp) {
                     Spacer(Modifier.width(8.dp))
                     Box(
@@ -302,7 +304,7 @@ private fun PlatformCard(
                             .background(C.OkSoft, RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text("有验证码", fontSize = 10.sp, color = C.Ok)
+                        Text(L.t("homescreen.13"), fontSize = 10.sp, color = C.Ok)
                     }
                 }
             }
@@ -325,15 +327,15 @@ private fun GroupedCard(
         onOpen = { onOpen(e) },
         onCopyPassword = {
             if (e.password.isEmpty()) {
-                Toast.makeText(ctx, "这条没有密码", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, L.t("homescreen.14"), Toast.LENGTH_SHORT).show()
             } else {
                 clipboard.setText(AnnotatedString(e.password))
-                Toast.makeText(ctx, "已复制密码", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, L.t("homescreen.15"), Toast.LENGTH_SHORT).show()
             }
         },
         onCopyCode = { code ->
             clipboard.setText(AnnotatedString(code))
-            Toast.makeText(ctx, "已复制验证码", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, L.t("homescreen.16"), Toast.LENGTH_SHORT).show()
         }
     )
 }

@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -42,18 +44,18 @@ fun SetupScreen(vm: VaultManager) {
         if (busy) return
         err = null
         if (pw.length < VaultManager.MIN_PASSWORD_LEN) {
-            err = "主密码至少 ${VaultManager.MIN_PASSWORD_LEN} 位"
+            err = L.f("setupscreen.0", VaultManager.MIN_PASSWORD_LEN)
             return
         }
         if (pw != confirm) {
-            err = "两次输入不一致"
+            err = L.t("setupscreen.1")
             return
         }
         busy = true
         scope.launch {
             val r = vm.create(pw)
             busy = false
-            if (r.isFailure) err = r.exceptionOrNull()?.message ?: "创建失败"
+            if (r.isFailure) err = r.exceptionOrNull()?.message ?: L.t("setupscreen.2")
         }
     }
 
@@ -67,10 +69,10 @@ fun SetupScreen(vm: VaultManager) {
     ) {
         Octopus(size = 112.dp)
         Spacer(Modifier.height(18.dp))
-        Text("章鱼安全箱", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = C.WarmBlack)
+        Text(L.t("setupscreen.3"), fontSize = 22.sp, fontWeight = FontWeight.Medium, color = C.WarmBlack)
         Spacer(Modifier.height(8.dp))
         Text(
-            "设一个只有你记得的主密码，它同时保护密码和验证码",
+            L.t("setupscreen.4"),
             fontSize = 13.sp,
             color = C.Muted,
             textAlign = TextAlign.Center
@@ -81,22 +83,22 @@ fun SetupScreen(vm: VaultManager) {
         PasswordField(
             value = pw,
             onValueChange = { pw = it },
-            label = "主密码",
-            hint = "至少 ${VaultManager.MIN_PASSWORD_LEN} 位，建议 12 位以上"
+            label = L.t("setupscreen.5"),
+            hint = L.f("setupscreen.6", VaultManager.MIN_PASSWORD_LEN)
         )
         Spacer(Modifier.height(12.dp))
         PasswordField(
             value = confirm,
             onValueChange = { confirm = it },
-            label = "再输一遍",
+            label = L.t("setupscreen.7"),
             imeAction = androidx.compose.ui.text.input.ImeAction.Done,
             onDone = { submit() }
         )
 
         Spacer(Modifier.height(16.dp))
         WarnLine(
-            "忘了主密码，保险箱里的东西就永久打不开了。没有找回、没有后台、没有客服。" +
-                "想牢靠就写在纸上，跟备份文件放在一起。"
+            L.t("setupscreen.8") +
+                L.t("setupscreen.9")
         )
 
         Spacer(Modifier.height(14.dp))
@@ -104,10 +106,10 @@ fun SetupScreen(vm: VaultManager) {
 
         Spacer(Modifier.height(22.dp))
         GoldButton(
-            text = "创建保险箱",
+            text = L.t("setupscreen.10"),
             onClick = { submit() },
             loading = busy,
-            loadingText = "正在生成密钥…"
+            loadingText = L.t("setupscreen.11")
         )
     }
 }

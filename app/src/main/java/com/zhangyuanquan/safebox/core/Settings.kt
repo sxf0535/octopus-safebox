@@ -15,11 +15,13 @@ class Settings(ctx: Context) {
         const val ONE_MINUTE = 60_000L
         const val FIVE_MINUTES = 300_000L
 
+        /** 文案放的是词典 key（Settings/Theme 的值是类加载时求值的 eager val，
+         *  在这里调 L.t 会把语言烤死）；渲染方负责 L.t(label)。 */
         val AUTO_LOCK_OPTIONS = listOf(
-            IMMEDIATE to "立即",
-            THIRTY_SECONDS to "30 秒",
-            ONE_MINUTE to "1 分钟",
-            FIVE_MINUTES to "5 分钟"
+            IMMEDIATE to "opt.immediate",
+            THIRTY_SECONDS to "opt.30s",
+            ONE_MINUTE to "opt.1m",
+            FIVE_MINUTES to "opt.5m"
         )
 
         /**
@@ -37,12 +39,12 @@ class Settings(ctx: Context) {
         const val ANIM_NONE = "none"
 
         val PAGE_ANIM_OPTIONS = listOf(
-            ANIM_PUSH to "整屏推入",
-            ANIM_SLIDE to "左右滑动",
-            ANIM_FADE to "淡入淡出",
-            ANIM_ZOOM to "缩放渐显",
-            ANIM_UP to "从下弹出",
-            ANIM_NONE to "不播放"
+            ANIM_PUSH to "anim.push",
+            ANIM_SLIDE to "anim.slide",
+            ANIM_FADE to "anim.fade",
+            ANIM_ZOOM to "anim.zoom",
+            ANIM_UP to "anim.up",
+            ANIM_NONE to "anim.none"
         )
     }
 
@@ -60,6 +62,11 @@ class Settings(ctx: Context) {
     var lastBackupAt: Long
         get() = sp.getLong("lastBackupAt", 0L)
         set(v) = sp.edit().putLong("lastBackupAt", v).apply()
+
+    /** 界面语言："zh" / "en"。 */
+    var lang: String
+        get() = sp.getString("lang", "zh") ?: "zh"
+        set(v) = sp.edit().putString("lang", v).apply()
 
     /** 页面切换动效，见 PAGE_ANIM_OPTIONS。 */
     var pageAnim: String

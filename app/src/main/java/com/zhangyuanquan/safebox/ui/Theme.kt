@@ -102,7 +102,7 @@ data class Palette(
 object Palettes {
 
     val CREAM = Palette(
-        key = "cream", label = "米色", isDark = false,
+        key = "cream", label = "palette.cream", isDark = false,
         paper = Color(0xFFFDF6E3),
         surface = Color(0xFFFFFBF2),
         surface2 = Color(0xFFF8EEDC),
@@ -131,7 +131,7 @@ object Palettes {
     )
 
     val LIGHT = Palette(
-        key = "light", label = "浅色", isDark = false,
+        key = "light", label = "palette.light", isDark = false,
         paper = Color(0xFFF6F8FA),
         surface = Color(0xFFFFFFFF),
         surface2 = Color(0xFFEEF1F5),
@@ -160,7 +160,7 @@ object Palettes {
     )
 
     val DARK = Palette(
-        key = "dark", label = "深色", isDark = true,
+        key = "dark", label = "palette.dark", isDark = true,
         paper = Color(0xFF181819),
         surface = Color(0xFF2E2E2E),
         surface2 = Color(0xFF1A1A1B),
@@ -191,7 +191,7 @@ object Palettes {
     )
 
     val SAGE = Palette(
-        key = "sage", label = "翠绿", isDark = false,
+        key = "sage", label = "palette.sage", isDark = false,
         paper = Color(0xFFA8E8C2),
         surface = Color(0xFFFFFFFF),
         surface2 = Color(0xFFD4F0DF),

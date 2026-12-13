@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -57,7 +59,7 @@ fun LockScreen(
             val r = vm.unlock(pw)
             busy = false
             if (r.isFailure) {
-                err = r.exceptionOrNull()?.message ?: "解锁失败"
+                err = r.exceptionOrNull()?.message ?: L.t("lockscreen.0")
                 pw = ""
             }
         }
@@ -73,14 +75,14 @@ fun LockScreen(
             canBio = bio.hasWrapped() && bio.isAvailable()
             result.onFailure { e ->
                 // 空消息 = 用户取消，不吵他
-                val msg = e.message ?: "指纹解锁失败"
+                val msg = e.message ?: L.t("lockscreen.1")
                 if (msg.isNotBlank()) err = msg
             }.onSuccess { dek ->
                 scope.launch {
                     val r = vm.unlockWithDek(dek)
                     Crypto.wipe(dek)
                     if (r.isFailure) {
-                        err = r.exceptionOrNull()?.message ?: "指纹解锁失败，请用主密码"
+                        err = r.exceptionOrNull()?.message ?: L.t("lockscreen.2")
                     }
                 }
             }
@@ -101,9 +103,9 @@ fun LockScreen(
     ) {
         Octopus(size = 124.dp)
         Spacer(Modifier.height(20.dp))
-        Text("章鱼安全箱", fontSize = 22.sp, fontWeight = FontWeight.Medium, color = C.WarmBlack)
+        Text(L.t("lockscreen.3"), fontSize = 22.sp, fontWeight = FontWeight.Medium, color = C.WarmBlack)
         Spacer(Modifier.height(6.dp))
-        Text("输入主密码打开", fontSize = 13.sp, color = C.Muted)
+        Text(L.t("lockscreen.4"), fontSize = 13.sp, color = C.Muted)
 
         Spacer(Modifier.height(28.dp))
 
@@ -113,7 +115,7 @@ fun LockScreen(
                 pw = it
                 if (err != null) err = null
             },
-            label = "主密码",
+            label = L.t("lockscreen.5"),
             imeAction = ImeAction.Done,
             onDone = { submit() }
         )
@@ -123,18 +125,18 @@ fun LockScreen(
 
         Spacer(Modifier.height(18.dp))
         GoldButton(
-            text = "解锁",
+            text = L.t("lockscreen.6"),
             onClick = { submit() },
             enabled = pw.isNotEmpty(),
             loading = busy,
-            loadingText = "正在解锁…"
+            loadingText = L.t("lockscreen.7")
         )
 
         if (canBio) {
             Spacer(Modifier.height(10.dp))
             TextButton(onClick = { useFingerprint() }, enabled = !busy && !bioBusy) {
                 Text(
-                    if (bioBusy) "等待指纹…" else "用指纹解锁",
+                    if (bioBusy) L.t("lockscreen.8") else L.t("lockscreen.9"),
                     fontSize = 14.sp,
                     color = if (bioBusy) C.Muted else C.Gold
                 )
@@ -143,7 +145,7 @@ fun LockScreen(
 
         Spacer(Modifier.height(14.dp))
         Text(
-            "主密码只在你手机上计算，不会离开设备",
+            L.t("lockscreen.10"),
             fontSize = 11.5.sp,
             color = C.Muted,
             modifier = Modifier.fillMaxWidth(),

@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
 import java.security.SecureRandom
@@ -86,7 +88,7 @@ object Crypto {
      * 密码错、数据被改都会抛 AEADBadTagException —— 这正是我们要的：不静默返回垃圾。
      */
     fun decrypt(key: ByteArray, packed: ByteArray): ByteArray {
-        require(packed.size >= IV_LEN + GCM_TAG_LEN) { "密文长度异常" }
+        require(packed.size >= IV_LEN + GCM_TAG_LEN) { L.t("crypto.0") }
         val iv = packed.copyOfRange(0, IV_LEN)
         val body = packed.copyOfRange(IV_LEN, packed.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -104,7 +106,7 @@ object Crypto {
      * 只供旧备份导入使用。
      */
     fun decryptLegacyPacked(key: ByteArray, packed: ByteArray): ByteArray {
-        require(packed.size >= IV_LEN + GCM_TAG_LEN) { "密文长度异常" }
+        require(packed.size >= IV_LEN + GCM_TAG_LEN) { L.t("crypto.1") }
         val iv = packed.copyOfRange(0, IV_LEN)
         val mac = packed.copyOfRange(IV_LEN, IV_LEN + GCM_TAG_LEN)
         val cipherText = packed.copyOfRange(IV_LEN + GCM_TAG_LEN, packed.size)

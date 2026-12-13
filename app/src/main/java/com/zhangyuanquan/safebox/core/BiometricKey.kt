@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import android.content.Context
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
@@ -85,8 +87,8 @@ class BiometricKey(private val ctx: Context) {
             prompt(
                 activity = activity,
                 cipher = cipher,
-                title = "启用指纹解锁",
-                subtitle = "验证一次指纹，之后可以用它打开保险箱",
+                title = L.t("biometrickey.0"),
+                subtitle = L.t("biometrickey.1"),
                 onSuccess = { c ->
                     try {
                         val body = c.doFinal(dek)
@@ -102,17 +104,17 @@ class BiometricKey(private val ctx: Context) {
                         onDone(Result.success(Unit))
                     } catch (t: Throwable) {
                         deleteKey(alias)
-                        onDone(Result.failure(Exception("保存指纹密钥失败")))
+                        onDone(Result.failure(Exception(L.t("biometrickey.2"))))
                     }
                 },
                 onError = {
                     deleteKey(alias)
-                    onDone(Result.failure(Exception(it.ifBlank { "已取消" })))
+                    onDone(Result.failure(Exception(it.ifBlank { L.t("biometrickey.3") })))
                 }
             )
         } catch (t: Throwable) {
             deleteKey(alias)
-            onDone(Result.failure(Exception("这台设备的指纹不可用")))
+            onDone(Result.failure(Exception(L.t("biometrickey.4"))))
         }
     }
 
@@ -127,7 +129,7 @@ class BiometricKey(private val ctx: Context) {
         val alias = sp.getString(PREF_ALIAS, null)
         val blob = sp.getString(PREF_BLOB, null)
         if (alias == null || blob == null) {
-            onDone(Result.failure(Exception("还没有启用指纹")))
+            onDone(Result.failure(Exception(L.t("biometrickey.5"))))
             return
         }
 
@@ -136,12 +138,12 @@ class BiometricKey(private val ctx: Context) {
         } catch (t: Throwable) {
             // 新增/删除指纹后系统会销毁这把密钥
             disable()
-            onDone(Result.failure(Exception("指纹信息变了，需要重新启用。请先用主密码解锁")))
+            onDone(Result.failure(Exception(L.t("biometrickey.6"))))
             return
         }
         if (key == null) {
             disable()
-            onDone(Result.failure(Exception("指纹密钥已失效。请先用主密码解锁")))
+            onDone(Result.failure(Exception(L.t("biometrickey.7"))))
             return
         }
 
@@ -149,7 +151,7 @@ class BiometricKey(private val ctx: Context) {
             val payload = Base64.decode(blob, Base64.NO_WRAP)
             if (payload.size <= IV_LEN) {
                 disable()
-                onDone(Result.failure(Exception("指纹数据不完整，请重新启用")))
+                onDone(Result.failure(Exception(L.t("biometrickey.8"))))
                 return
             }
             val iv = payload.copyOfRange(0, IV_LEN)
@@ -165,21 +167,21 @@ class BiometricKey(private val ctx: Context) {
             prompt(
                 activity = activity,
                 cipher = cipher,
-                title = "指纹解锁",
-                subtitle = "验证指纹以打开章鱼安全箱",
+                title = L.t("biometrickey.9"),
+                subtitle = L.t("biometrickey.10"),
                 onSuccess = { c ->
                     try {
                         onDone(Result.success(c.doFinal(body)))
                     } catch (t: Throwable) {
                         // 不 disable：这里失败多半是 Keystore 抖了一下，或者包裹数据坏了，
                         // 下次还能再试；真要每次都失败，用户改用主密码即可
-                        onDone(Result.failure(Exception("指纹校验失败，请改用主密码")))
+                        onDone(Result.failure(Exception(L.t("biometrickey.11"))))
                     }
                 },
                 onError = { onDone(Result.failure(Exception(it))) }
             )        } catch (t: Throwable) {
             disable()
-            onDone(Result.failure(Exception("指纹校验失败，请改用主密码")))
+            onDone(Result.failure(Exception(L.t("biometrickey.12"))))
         }
     }
 
@@ -197,7 +199,7 @@ class BiometricKey(private val ctx: Context) {
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 val c = result.cryptoObject?.cipher
-                if (c == null) onError("认证结果里没有密钥") else onSuccess(c)
+                if (c == null) onError(L.t("biometrickey.13")) else onSuccess(c)
             }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
@@ -212,7 +214,7 @@ class BiometricKey(private val ctx: Context) {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButtonText("用主密码")
+            .setNegativeButtonText(L.t("biometrickey.14"))
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
 

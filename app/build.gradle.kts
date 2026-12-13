@@ -25,8 +25,8 @@ android {
         // 26 = Android 8.0。为了让 java.util.Base64 可用，加密层才能在普通 JVM 上跑测试
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         resourceConfigurations += listOf("zh", "en")
 
         // 只留真机 ABI。x86/x86_64 是模拟器架构，ML Kit 的 native 库在

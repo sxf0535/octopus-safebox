@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -154,7 +156,7 @@ fun PasswordField(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp)
             ) {
                 Text(
-                    text = if (visible) "隐藏" else "显示",
+                    text = if (visible) L.t("components.0") else L.t("components.1"),
                     fontSize = 12.sp,
                     color = C.Muted
                 )
@@ -172,7 +174,7 @@ fun GoldButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    loadingText: String = "稍候…"
+    loadingText: String = L.t("components.2")
 ) {
     Button(
         onClick = onClick,
@@ -339,16 +341,16 @@ fun EntryCard(
                 )
                 // 右上角常驻编辑/删除：不用先进详情页再找，跟你之前那版一致
                 if (onEdit != null) {
-                    IconAction(Icons.Filled.Edit, "编辑", C.Muted, onEdit)
+                    IconAction(Icons.Filled.Edit, L.t("components.3"), C.Muted, onEdit)
                 }
                 if (onDelete != null) {
-                    IconAction(Icons.Filled.Delete, "删除", C.Danger, onDelete)
+                    IconAction(Icons.Filled.Delete, L.t("components.4"), C.Danger, onDelete)
                 }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (entry.password.isEmpty()) "（无密码）" else entry.password,
+                    if (entry.password.isEmpty()) L.t("components.5") else entry.password,
                     fontSize = 13.sp,
                     fontFamily = FontFamily.Monospace,
                     color = if (entry.password.isEmpty()) C.Muted else C.Gold,
@@ -360,7 +362,7 @@ fun EntryCard(
                     onClick = onCopyPassword,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)
                 ) {
-                    Text("复制", fontSize = 12.5.sp, color = C.Gold)
+                    Text(L.t("components.6"), fontSize = 12.5.sp, color = C.Gold)
                 }
             }
 
@@ -383,7 +385,7 @@ fun EntryCard(
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (code == null) "密钥无效" else formatCode(code),
+                        if (code == null) L.t("components.7") else formatCode(code),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         letterSpacing = 1.sp,
@@ -423,7 +425,7 @@ fun EntryCard(
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp)
                     ) {
                         Text(
-                            "复制",
+                            L.t("components.8"),
                             fontSize = 12.5.sp,
                             color = if (code == null) C.Line else C.OctoDark
                         )

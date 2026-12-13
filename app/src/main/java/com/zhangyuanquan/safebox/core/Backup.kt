@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.core
 
+import com.zhangyuanquan.safebox.core.L
+
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Base64
@@ -49,7 +51,7 @@ object Backup {
      * 旧版本的 App 读不到附件字段时按缺省处理，照样能导入这份备份。
      */
     fun export(entries: List<Entry>, password: String): String {
-        require(password.length >= MIN_PASSWORD) { "备份密码至少 $MIN_PASSWORD 位" }
+        require(password.length >= MIN_PASSWORD) { L.f("backup.0", MIN_PASSWORD) }
 
         val arr = JSONArray()
         for (e in entries) arr.put(e.toJson())
@@ -99,19 +101,19 @@ object Backup {
     fun parse(rawInput: String, password: String): Content {
         // 用户从文件或聊天窗口粘过来的内容经常带换行和首尾空白
         val raw = rawInput.trim()
-        require(raw.isNotEmpty()) { "内容为空" }
+        require(raw.isNotEmpty()) { L.t("backup.1") }
 
         return when {
             raw.startsWith(PREFIX) -> parseOwn(raw.substring(PREFIX.length), password)
             raw.startsWith(OTPCHEST_PREFIX) -> parseOtpChest(raw.substring(OTPCHEST_PREFIX.length), password)
             raw.startsWith("{") -> parseFlutter(raw, password)
-            else -> throw IllegalArgumentException("认不出这个备份的格式")
+            else -> throw IllegalArgumentException(L.t("backup.2"))
         }
     }
 
     private fun parseOwn(body: String, password: String): Content {
         // 前缀后面先是一层 base64（把整段 JSON 摊平成一行，方便复制粘贴）
-        val env = json(String(b64d(body), Charsets.UTF_8), "备份内容不完整")
+        val env = json(String(b64d(body), Charsets.UTF_8), L.t("backup.3"))
         val kdfObj = env.optJSONObject("kdf")
         // 备份是外部输入：KDF 参数必须夹在合理范围内，否则一份坏文件就能让 App 卡死或 OOM
         val kdf = KdfParams(
@@ -127,18 +129,18 @@ object Backup {
         val clear = try {
             Crypto.decrypt(key, b64d(env.getString("data")))
         } catch (e: Exception) {
-            throw IllegalArgumentException("备份密码不对，或者这份备份已损坏")
+            throw IllegalArgumentException(L.t("backup.4"))
         } finally {
             Crypto.wipe(key)
         }
         val payload = try {
-            json(String(clear, Charsets.UTF_8), "备份内容已损坏")
+            json(String(clear, Charsets.UTF_8), L.t("backup.5"))
         } finally {
             Crypto.wipe(clear)
         }
         val arr = payload.optJSONArray("entries") ?: JSONArray()
         return Content(
-            kind = "章鱼安全箱备份",
+            kind = L.t("backup.6"),
             createdAt = payload.optLong("createdAt", 0L).takeIf { it > 0 },
             entries = readEntries(arr)
         )
@@ -146,19 +148,19 @@ object Backup {
 
     /** 身份验证器（OTPCHEST1）：PBKDF2-SHA256 310k → AES-256-GCM。 */
     private fun parseOtpChest(body: String, password: String): Content {
-        val env = json(String(b64d(body), Charsets.UTF_8), "备份内容不完整")
+        val env = json(String(b64d(body), Charsets.UTF_8), L.t("backup.7"))
         val iter = env.optInt("iter", OTPCHEST_DEFAULT_ITER).coerceIn(1_000, 5_000_000)
         val salt = b64d(env.getString("salt"))
         val key = pbkdf2(password, salt, iter)
         val clear = try {
             Crypto.decrypt(key, b64d(env.getString("data")))
         } catch (e: Exception) {
-            throw IllegalArgumentException("备份密码不对，或者这份备份已损坏")
+            throw IllegalArgumentException(L.t("backup.8"))
         } finally {
             Crypto.wipe(key)
         }
         val payload = try {
-            json(String(clear, Charsets.UTF_8), "备份内容已损坏")
+            json(String(clear, Charsets.UTF_8), L.t("backup.9"))
         } finally {
             Crypto.wipe(clear)
         }
@@ -187,16 +189,16 @@ object Backup {
             )
         }
         return Content(
-            kind = "身份验证器备份",
+            kind = L.t("backup.10"),
             createdAt = null,
             entries = out,
-            warnings = listOf("旧版没存密码，也没有备注，导入后需要你自己补")
+            warnings = listOf(L.t("backup.11"))
         )
     }
 
     /** Flutter 版三种格式。 */
     private fun parseFlutter(raw: String, password: String): Content {
-        val o = json(raw, "认不出这个备份的格式")
+        val o = json(raw, L.t("backup.12"))
         return when (val format = o.optString("format")) {
             "pwm-backup-v3" -> {
                 val (mk, dek) = unlockFlutter(o, password)
@@ -204,14 +206,14 @@ object Backup {
                     val clear = try {
                         Crypto.decryptLegacyPacked(dek, b64d(o.getString("data")))
                     } catch (e: Exception) {
-                        throw IllegalArgumentException("备份密码不对，或者这份备份已损坏")
+                        throw IllegalArgumentException(L.t("backup.13"))
                     }
                     val pkg = try {
-                        json(String(clear, Charsets.UTF_8), "备份内容已损坏")
+                        json(String(clear, Charsets.UTF_8), L.t("backup.14"))
                     } finally {
                         Crypto.wipe(clear)
                     }
-                    buildFlutter(kind = "密码保险库备份 v3", pkg = pkg)
+                    buildFlutter(kind = L.t("backup.15"), pkg = pkg)
                 } finally {
                     Crypto.wipe(mk, dek)
                 }
@@ -226,14 +228,14 @@ object Backup {
                     val clear = try {
                         Crypto.decryptLegacyPacked(mk, b64d(o.getString("data")))
                     } catch (e: Exception) {
-                        throw IllegalArgumentException("备份密码不对，或者这份备份已损坏")
+                        throw IllegalArgumentException(L.t("backup.16"))
                     }
                     val pkg = try {
-                        json(String(clear, Charsets.UTF_8), "备份内容已损坏")
+                        json(String(clear, Charsets.UTF_8), L.t("backup.17"))
                     } finally {
                         Crypto.wipe(clear)
                     }
-                    buildFlutter(kind = "密码保险库备份 v2", pkg = pkg)
+                    buildFlutter(kind = L.t("backup.18"), pkg = pkg)
                 } finally {
                     Crypto.wipe(mk)
                 }
@@ -245,7 +247,7 @@ object Backup {
                     val clear = try {
                         Crypto.decryptLegacyPacked(dek, b64d(o.getString("vault")))
                     } catch (e: Exception) {
-                        throw IllegalArgumentException("备份内容已损坏")
+                        throw IllegalArgumentException(L.t("backup.19"))
                     }
                     val list = try {
                         JSONArray(String(clear, Charsets.UTF_8))
@@ -259,7 +261,7 @@ object Backup {
                         flutterEntry(e)?.let { out.add(it) }
                     }
                     Content(
-                        kind = "密码保险库备份（早期）",
+                        kind = L.t("backup.20"),
                         createdAt = null,
                         entries = out
                     )
@@ -268,7 +270,7 @@ object Backup {
                 }
             }
 
-            else -> throw IllegalArgumentException("不支持的备份格式：${format.ifBlank { "未标注" }}")
+            else -> throw IllegalArgumentException(L.f("backup.21", format.ifBlank { L.t("backup.25") }))
         }
     }
 
@@ -287,14 +289,14 @@ object Backup {
             val ok = runCatching { flutterVerifyMatches(mk, token) }.getOrDefault(false)
             if (!ok) {
                 Crypto.wipe(mk)
-                throw IllegalArgumentException("备份密码不对")
+                throw IllegalArgumentException(L.t("backup.22"))
             }
         }
         val dek = try {
             Crypto.decryptLegacyPacked(mk, b64d(o.getString("wrappedDek")))
         } catch (e: Exception) {
             Crypto.wipe(mk)
-            throw IllegalArgumentException("备份密码不对，或者这份备份已损坏")
+            throw IllegalArgumentException(L.t("backup.23"))
         }
         return mk to dek
     }
@@ -479,6 +481,6 @@ object Backup {
         try {
             Base64.getMimeDecoder().decode(s)
         } catch (e: Exception) {
-            throw IllegalArgumentException("备份内容不完整")
+            throw IllegalArgumentException(L.t("backup.24"))
         }
 }

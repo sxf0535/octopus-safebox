@@ -1,5 +1,7 @@
 package com.zhangyuanquan.safebox.ui
 
+import com.zhangyuanquan.safebox.core.L
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,7 +81,7 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "设置",
+                L.t("settingsscreen.0"),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 color = C.WarmBlack
@@ -94,7 +96,7 @@ fun SettingsScreen(
             ) {
                 Icon(
                     Icons.Filled.Lock,
-                    contentDescription = "锁定",
+                    contentDescription = L.t("settingsscreen.1"),
                     tint = C.Gold,
                     modifier = Modifier.size(20.dp)
                 )
@@ -104,18 +106,18 @@ fun SettingsScreen(
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(10.dp))
 
-            SectionTitle("解锁方式")
+            SectionTitle(L.t("settingsscreen.2"))
             Panel {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("指纹解锁", fontSize = 14.sp, color = C.WarmBlack)
+                            Text(L.t("settingsscreen.3"), fontSize = 14.sp, color = C.WarmBlack)
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 when {
-                                    !bioAvailable -> "这台设备没有可用的指纹或面容"
-                                    bioEnabled -> "已开启，锁屏时会自动验证"
-                                    else -> "开启后不必每次输入主密码"
+                                    !bioAvailable -> L.t("settingsscreen.4")
+                                    bioEnabled -> L.t("settingsscreen.5")
+                                    else -> L.t("settingsscreen.6")
                                 },
                                 fontSize = 12.sp,
                                 color = C.Muted
@@ -130,20 +132,20 @@ fun SettingsScreen(
                                 if (!want) {
                                     bio.disable()
                                     bioEnabled = false
-                                    msg = "已关闭指纹解锁"
+                                    msg = L.t("settingsscreen.7")
                                 } else {
                                     val dek = vm.copyDek()
                                     if (dek == null) {
-                                        err = "请先解锁再设置"
+                                        err = L.t("settingsscreen.8")
                                     } else {
                                         bio.enable(activity, dek) { r ->
                                             Crypto.wipe(dek)
                                             r.onSuccess {
                                                 bioEnabled = true
-                                                msg = "指纹已启用"
+                                                msg = L.t("settingsscreen.9")
                                             }.onFailure { e ->
-                                                val m = e.message ?: "启用失败"
-                                                if (m.isNotBlank() && m != "已取消") err = m
+                                                val m = e.message ?: L.t("settingsscreen.10")
+                                                if (m.isNotBlank() && m != L.t("settingsscreen.11")) err = m
                                             }
                                         }
                                     }
@@ -159,13 +161,13 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionTitle("安全")
+            SectionTitle(L.t("settingsscreen.12"))
             Panel {
                 Column {
-                    Text("离开后自动锁定", fontSize = 14.sp, color = C.WarmBlack)
+                    Text(L.t("settingsscreen.13"), fontSize = 14.sp, color = C.WarmBlack)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "切到别的 App 超过这个时间，回来就要重新解锁",
+                        L.t("settingsscreen.14"),
                         fontSize = 12.sp,
                         color = C.Muted
                     )
@@ -178,7 +180,7 @@ fun SettingsScreen(
                                     autoLock = ms
                                     settings.autoLockMs = ms
                                 },
-                                label = { Text(label, fontSize = 12.sp) },
+                                label = { Text(L.t(label), fontSize = 12.sp) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = C.Soft,
@@ -194,10 +196,10 @@ fun SettingsScreen(
 
                     // ---------- 配色 ----------
                     Spacer(Modifier.height(14.dp))
-                    Text("配色", fontSize = 14.sp, color = C.WarmBlack)
+                    Text(L.t("settingsscreen.15"), fontSize = 14.sp, color = C.WarmBlack)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "四套色系，切换立刻生效，不用重启",
+                        L.t("settingsscreen.16"),
                         fontSize = 12.sp,
                         color = C.Muted
                     )
@@ -218,12 +220,44 @@ fun SettingsScreen(
                     Spacer(Modifier.height(6.dp))
                     HairLine()
 
-                    // ---------- 页面动效 ----------
+                    // ---------- 语言 ----------
                     Spacer(Modifier.height(14.dp))
-                    Text("页面动效", fontSize = 14.sp, color = C.WarmBlack)
+                    Text(L.t("settingsscreen.36"), fontSize = 14.sp, color = C.WarmBlack)
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "进入账号、返回上一层时的转场。侧滑手势始终跟手，不受这里影响",
+                        L.t("settingsscreen.37"),
+                        fontSize = 12.sp,
+                        color = C.Muted
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("zh" to "lang.zh", "en" to "lang.en").forEach { (code, labelKey) ->
+                            FilterChip(
+                                selected = L.lang.value == code,
+                                onClick = {
+                                    settings.lang = code
+                                    L.use(code)
+                                },
+                                label = { Text(L.t(labelKey), fontSize = 12.sp) },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = C.Soft,
+                                    selectedLabelColor = C.GoldDeep,
+                                    labelColor = C.Muted
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(6.dp))
+                    HairLine()
+
+                    // ---------- 页面动效 ----------
+                    Spacer(Modifier.height(14.dp))
+                    Text(L.t("settingsscreen.17"), fontSize = 14.sp, color = C.WarmBlack)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        L.t("settingsscreen.18"),
                         fontSize = 12.sp,
                         color = C.Muted
                     )
@@ -240,7 +274,7 @@ fun SettingsScreen(
                                     pageAnim = key
                                     settings.pageAnim = key
                                 },
-                                label = { Text(label, fontSize = 12.sp) },
+                                label = { Text(L.t(label), fontSize = 12.sp) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = C.Soft,
@@ -261,11 +295,11 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("修改主密码", fontSize = 14.sp, color = C.WarmBlack)
+                            Text(L.t("settingsscreen.19"), fontSize = 14.sp, color = C.WarmBlack)
                             Spacer(Modifier.height(3.dp))
-                            Text("不影响已有的备份文件", fontSize = 12.sp, color = C.Muted)
+                            Text(L.t("settingsscreen.20"), fontSize = 12.sp, color = C.Muted)
                         }
-                        Text("修改", fontSize = 13.sp, color = C.Gold)
+                        Text(L.t("settingsscreen.21"), fontSize = 13.sp, color = C.Gold)
                     }
                 }
             }
@@ -278,10 +312,10 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionTitle("关于")
+            SectionTitle(L.t("settingsscreen.22"))
             Panel {
                 Column {
-                    Text("章鱼安全箱 v${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = C.WarmBlack)
+                    Text(L.f("settingsscreen.23", BuildConfig.VERSION_NAME), fontSize = 13.sp, color = C.WarmBlack)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "com.zhangyuanquan.safebox",
@@ -290,7 +324,7 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Argon2id 64 MiB · AES-256-GCM · 无网络权限",
+                        L.t("settingsscreen.24"),
                         fontSize = 11.5.sp,
                         color = C.Muted
                     )
@@ -307,7 +341,7 @@ fun SettingsScreen(
             onDismiss = { showChangePw = false },
             onDone = {
                 showChangePw = false
-                msg = "主密码已修改"
+                msg = L.t("settingsscreen.25")
                 err = null
             }
         )
@@ -333,25 +367,25 @@ private fun ChangePasswordDialog(
         containerColor = C.Card,
         // 弹窗是独立窗口，继承不到主窗口的防截屏标志；改密码时单独打开
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
-        title = { Text("修改主密码", fontSize = 16.sp, color = C.WarmBlack) },
+        title = { Text(L.t("settingsscreen.26"), fontSize = 16.sp, color = C.WarmBlack) },
         text = {
             Column {
                 PasswordField(
                     value = oldPw,
                     onValueChange = { oldPw = it },
-                    label = "当前主密码"
+                    label = L.t("settingsscreen.27")
                 )
                 Spacer(Modifier.height(10.dp))
                 PasswordField(
                     value = newPw,
                     onValueChange = { newPw = it },
-                    label = "新主密码"
+                    label = L.t("settingsscreen.28")
                 )
                 Spacer(Modifier.height(10.dp))
                 PasswordField(
                     value = confirm,
                     onValueChange = { confirm = it },
-                    label = "再输一遍新密码",
+                    label = L.t("settingsscreen.29"),
                     imeAction = androidx.compose.ui.text.input.ImeAction.Done
                 )
                 Spacer(Modifier.height(10.dp))
@@ -363,11 +397,11 @@ private fun ChangePasswordDialog(
                 enabled = !busy,
                 onClick = {
                     if (newPw.length < VaultManager.MIN_PASSWORD_LEN) {
-                        err = "新密码至少 ${VaultManager.MIN_PASSWORD_LEN} 位"
+                        err = L.f("settingsscreen.30", VaultManager.MIN_PASSWORD_LEN)
                         return@TextButton
                     }
                     if (newPw != confirm) {
-                        err = "两次输入不一致"
+                        err = L.t("settingsscreen.31")
                         return@TextButton
                     }
                     busy = true
@@ -376,14 +410,14 @@ private fun ChangePasswordDialog(
                         val r = vm.changePassword(oldPw, newPw)
                         busy = false
                         if (r.isSuccess) onDone()
-                        else err = r.exceptionOrNull()?.message ?: "修改失败"
+                        else err = r.exceptionOrNull()?.message ?: L.t("settingsscreen.32")
                     }
                 }
-            ) { Text(if (busy) "处理中…" else "确定", color = C.Gold) }
+            ) { Text(if (busy) L.t("settingsscreen.33") else L.t("settingsscreen.34"), color = C.Gold) }
         },
         dismissButton = {
             TextButton(enabled = !busy, onClick = onDismiss) {
-                Text("取消", color = C.Muted)
+                Text(L.t("settingsscreen.35"), color = C.Muted)
             }
         }
     )
@@ -426,7 +460,7 @@ private fun ThemeSwatch(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            p.label,
+            L.t(p.label),
             fontSize = 11.5.sp,
             color = if (selected) C.GoldDeep else C.Muted,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal

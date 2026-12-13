@@ -1,4 +1,4 @@
-# Octopus Safebox（章鱼安全箱）
+﻿# Octopus Safebox（章鱼安全箱）
 
 **A genuinely free, offline two-factor authentication (2FA / TOTP) code generator** — with a password vault built in. Android · Kotlin / Jetpack Compose · bilingual UI (English / 中文).
 
@@ -38,14 +38,14 @@ Most "free" authenticators come with fine print: backups need a registered accou
 
 <table>
 <tr>
-<td width="33%"><img src="docs/screenshots/home.jpg" alt="Platform grid"><br><b>Home</b>: platforms as cards, one glance</td>
-<td width="33%"><img src="docs/screenshots/codes.jpg" alt="Entry with TOTP"><br><b>Codes</b>: password + TOTP in one entry, live countdown</td>
-<td width="33%"><img src="docs/screenshots/lock.jpg" alt="Lock screen"><br><b>Unlock</b>: master password or fingerprint</td>
+<td width="33%"><img src="docs/screenshots/en/home.jpg" alt="Platform grid"><br><b>Home</b>: platforms as cards, one glance</td>
+<td width="33%"><img src="docs/screenshots/en/codes.jpg" alt="Entry with TOTP"><br><b>Codes</b>: password + TOTP in one entry, live countdown</td>
+<td width="33%"><img src="docs/screenshots/en/lock.jpg" alt="Lock screen"><br><b>Unlock</b>: master password or fingerprint</td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/edit.jpg" alt="Edit account"><br><b>Edit</b>: scan a QR or paste otpauth://</td>
-<td><img src="docs/screenshots/backup.jpg" alt="Backup & restore"><br><b>Backup</b>: one encrypted text file, merge on import</td>
-<td><img src="docs/screenshots/settings.jpg" alt="Settings"><br><b>Settings</b>: auto-lock, language, themes, password change</td>
+<td><img src="docs/screenshots/en/edit.jpg" alt="Edit account"><br><b>Edit</b>: scan a QR or paste otpauth://</td>
+<td><img src="docs/screenshots/en/backup.jpg" alt="Backup & restore"><br><b>Backup</b>: one encrypted text file, merge on import</td>
+<td><img src="docs/screenshots/en/settings.jpg" alt="Settings"><br><b>Settings</b>: auto-lock, language, themes, password change</td>
 </tr>
 </table>
 

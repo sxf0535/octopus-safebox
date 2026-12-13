@@ -1,0 +1,19 @@
+# 签名证书与口令：绝不入库（丢了无法覆盖升级，请另行离线备份）
+keystore/
+
+# 本机环境
+local.properties
+.gradle/
+.kotlin/
+
+# 构建产物
+build/
+app/build/
+apk/
+*.apk
+*.aab
+
+# IDE 与系统文件
+.idea/
+*.iml
+.DS_Store

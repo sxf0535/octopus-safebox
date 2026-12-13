@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  adaptive icon 的画布是 108dp，只有中心 72dp 一定可见。
+  章鱼的触手伸得比较开，所以再收一点，用 16% 的 inset 保证任何裁切形状下都不缺角。
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/octopus"
+    android:inset="16%" />

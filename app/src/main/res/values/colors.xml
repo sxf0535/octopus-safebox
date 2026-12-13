@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与 lib/theme.dart 中的浅色主题一致 -->
+    <color name="cream">#FDF6E3</color>
+    <color name="gold">#D9A43A</color>
+    <color name="warm_black">#3A3226</color>
+    <color name="muted_gray">#8A93A6</color>
+</resources>

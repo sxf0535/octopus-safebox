@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  钥匙图标（底栏「密码」）。
+  Icon(tint=) 只会覆盖 fillColor、不会覆盖 strokeColor，所以这里全部用填充路径绘制，
+  颜色写成白色占位，实际由 tint 决定。
+  圆环用「外圆 + 反向内圆 + evenOdd」挖空，两段半圆弧而不是同点闭合弧，
+  避免部分渲染器忽略退化弧。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2.2 A4.8,4.8 0 1,1 12,11.8 A4.8,4.8 0 1,1 12,2.2 Z M12,4.9 A2.1,2.1 0 1,0 12,9.1 A2.1,2.1 0 1,0 12,4.9 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.55,10.4 L13.45,10.4 L13.45,14.4 L16.3,14.4 L16.3,16.5 L13.45,16.5 L13.45,18.0 L14.9,18.0 L14.9,20.1 L13.45,20.1 L13.45,21.8 L10.55,21.8 Z" />
+</vector>
